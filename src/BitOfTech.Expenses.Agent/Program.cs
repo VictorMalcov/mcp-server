@@ -53,18 +53,50 @@ IChatClient chatClient =
     .GetChatClient(deploymentName)
     .AsIChatClient();
 
+var useAgentFramework = args.Contains("--agent");
 
-// RUNNING THE AGENT LOOP
+Console.WriteLine(useAgentFramework
+    ? "🤖 Mode: Microsoft.Agents.AI"
+    : "🛠️ Mode: hand written tool loop");
 
-Console.WriteLine("ℹ️ Type a question, or an empty line to quit.");
-Console.WriteLine();
 
-var loop = new ToolLoop(chatClient, [.. tools]);
-
-while (ReadInput() is { } input)
+if (useAgentFramework)
 {
-    await loop.RunTurnAsync(input);
+    // RUNNING THE AGENT FRAMEWORK LOOP
+
+    AIAgent agent = chatClient.AsAIAgent(
+        instructions: AgentInstructions.System,
+        name: "expenses",
+        tools: [.. tools]);
+
+    var session = await agent.CreateSessionAsync();
+
+    while (ReadInput() is { } input)
+    {
+        var response = await agent.RunAsync(new ChatMessage(ChatRole.User, input), session);
+        Console.WriteLine();
+        Console.WriteLine("---✅ Model answer:-------------------------------------------");
+        Console.WriteLine();
+        Console.WriteLine(response.Text);
+        Console.WriteLine();
+        Console.WriteLine("--------------------------------------------------------------");
+        Console.WriteLine();
+    }
+}
+else
+{
+    // RUNNING THE CUSTOM AGENT LOOP
+
+    Console.WriteLine("ℹ️ Type a question, or an empty line to quit.");
     Console.WriteLine();
+
+    var loop = new ToolLoop(chatClient, [.. tools]);
+
+    while (ReadInput() is { } input)
+    {
+        await loop.RunTurnAsync(input);
+        Console.WriteLine();
+    }
 }
 
 static string? ReadInput()
