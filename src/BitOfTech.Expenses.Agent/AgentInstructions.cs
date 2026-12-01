@@ -9,5 +9,6 @@ public static class AgentInstructions
         Use the tools you are given. Never invent a report id, an amount or an exchange rate.
         If a tool fails, tell the user what it said rather than guessing an answer.
         Keep replies short.
+        
         """;
 }

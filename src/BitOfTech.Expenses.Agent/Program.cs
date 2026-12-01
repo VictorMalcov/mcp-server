@@ -20,11 +20,11 @@ var mcpEndpoint = configuration["Mcp:Endpoint"]!;
 var foundryEndpoint = configuration["Foundry:Endpoint"]!;
 var deploymentName = configuration["Foundry:Deployment"]!;
 
-// Http client transport for MCP client.
+// Http client transport for MCP client
 await using var transport = new HttpClientTransport(new HttpClientTransportOptions
 {
     Endpoint = new Uri(mcpEndpoint),
-    Name = "bitoftech-expenses"
+    Name = "bitoftech-expenses-client"
 });
 
 // Create MCP client
@@ -33,12 +33,21 @@ await using var mcpClient = await McpClient.CreateAsync(transport);
 // List tools available on the MCP server.
 var tools = await mcpClient.ListToolsAsync();
 
-Console.WriteLine($"Connected to {mcpClient.ServerInfo?.Name} at {mcpEndpoint}");
-Console.WriteLine($"{tools.Count} tools: {string.Join(Environment.NewLine, tools.Select(t => t.Name))}");
+Console.WriteLine();
+Console.WriteLine($"✅ Connected to {mcpClient.ServerInfo?.Name} at {mcpEndpoint}");
+Console.WriteLine($"{tools.Count} tools are available:");
+foreach(var tool in tools)
+{
+    Console.WriteLine($"   ⛏️ {tool.Name}");
+    Console.WriteLine($"      {tool.Description}");
+    Console.WriteLine();
+}
+Console.WriteLine();
 
 
 // Chat client for Foundry (Azure OpenAI)
-IChatClient chatClient = new AzureOpenAIClient(
+IChatClient chatClient = 
+    new AzureOpenAIClient(
         endpoint: new Uri(foundryEndpoint),
         credential: new DefaultAzureCredential())
     .GetChatClient(deploymentName)
