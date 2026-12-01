@@ -33,7 +33,7 @@ public sealed class ToolLoop
         // asking for tools.
         while (true)
         {
-            LogMessages();
+            //LogMessages();
 
             // Step 1. Send the whole conversation and the tool list.
             var response = await _chatClient.GetResponseAsync(_messages, _options, cancellationToken);
@@ -48,9 +48,12 @@ public sealed class ToolLoop
             // No tool call means the model is answering, which is the only way out of the loop.
             if (toolCalls.Count == 0)
             {
-                Console.WriteLine("");
-                Console.WriteLine("✅ Model answer:");
+                Console.WriteLine();
+                Console.WriteLine("---✅ Model answer:-------------------------------------------");
+                Console.WriteLine();
                 Console.WriteLine(response.Text);
+                Console.WriteLine();
+                Console.WriteLine("--------------------------------------------------------------");
                 Console.WriteLine();
                 return;
             }
@@ -59,7 +62,7 @@ public sealed class ToolLoop
 
             foreach (var toolCall in toolCalls)
             {
-                Console.WriteLine($" 🌐 -> {toolCall.Name}({FormatArguments(toolCall.Arguments)})");
+                Console.WriteLine($"    🌐 tool call -> {toolCall.Name}({FormatArguments(toolCall.Arguments)})");
 
                 // Model wants to call a tool by name. Find it in the list of tools we got from the MCP server,
                 // and passed into this class.
@@ -77,7 +80,7 @@ public sealed class ToolLoop
                 var arguments = new AIFunctionArguments(toolCall.Arguments);
                 var result = await tool.InvokeAsync(arguments, cancellationToken);
 
-                Console.WriteLine($"  <- {Truncate(result?.ToString())}");
+                Console.WriteLine($"    💻 MCP response: {Truncate(result?.ToString(), 120)}");
 
                 // CallId is what ties this result back to the request the model made.
                 results.Add(new FunctionResultContent(toolCall.CallId, result));
